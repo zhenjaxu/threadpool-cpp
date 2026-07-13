@@ -2,6 +2,7 @@
 
 ThreadPool::ThreadPool(size_t num)
     : stop(false)
+    , maxNum(num)
 {
     if (num > maxNum)
     {
@@ -19,6 +20,7 @@ ThreadPool::ThreadPool(size_t num)
                     std::unique_lock<std::mutex> lk(mut);
                     cv.wait(lk, [this] { return stop || !tasks.empty(); });
 
+                    // stop 后全部唤醒，有任务消费，没任务退出
                     if (stop && tasks.empty())
                     {
                         return;
